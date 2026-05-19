@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+{% load tz %}
+
+{% block title %}HealthAxis - Physician Workspace{% endblock %}
+
+{% block content %}
+<div class="container py-1 animate-fade-in">
+    
+    <!-- Dashboard Welcoming Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-12">
+            <h1 class="fw-bold tracking-tight mb-1 text-dark">Physician Dashboard</h1>
+            <p class="text-muted mb-0">Manage your clinical profile, customize active schedule slots, and track upcoming bookings.</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-primary border-5">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary-subtle text-primary rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-calendar-range fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase tracking-wider" style="font-size: 0.7rem;">Total Slots</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-dark">{{ total_slots }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-success border-5">
+                <div class="d-flex align-items-center">
+                    <div class="bg-success-subtle text-success rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-bookmark-check-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase tracking-wider" style="font-size: 0.7rem;">Booked Slots</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-dark">{{ booked_slots }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-info border-5">
+                <div class="d-flex align-items-center">
+                    <div class="bg-info-subtle text-info rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-unlock-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase tracking-wider" style="font-size: 0.7rem;">Open Slots</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-dark">{{ available_slots }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-danger border-5">
+                <div class="d-flex align-items-center">
+                    <div class="bg-danger-subtle text-danger rounded-3 p-3 me-3 d-flex align-items-center justify-content-center" style="width: 46px; height: 46px;">
+                        <i class="bi bi-x-circle-fill fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase tracking-wider" style="font-size: 0.7rem;">Cancelled</span>
+                        <h3 class="fw-bold mb-0 mt-1 text-dark">{{ cancelled_bookings }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master Layout Columns Grid -->
+    <div class="row g-4">
+        
+        <!-- Left Column: Doctor Profile Preview & Edit Forms -->
+        <div class="col-lg-4">
+            
+            <!-- 1. Doctor Professional Profile Card Preview -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white text-center p-4">
+                <div class="position-relative d-inline-block mx-auto mb-3">
+                    {% if profile.profile_image %}
+                        <img src="{{ profile.profile_image.url }}" alt="Dr. {{ profile.user.get_full_name }}" class="rounded-circle border border-3 border-primary shadow-sm" style="width: 120px; height: 120px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-primary-subtle text-primary border border-3 border-primary shadow-sm d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; font-size: 2.8rem; font-weight: bold;">
+                            {{ profile.user.first_name|slice:":1"|default:profile.user.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <h4 class="fw-bold mb-1 text-dark">Dr. {{ profile.user.get_full_name|default:profile.user.username }}</h4>
+
+                
+                {% if profile.specialization %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 mb-2 fw-semibold" style="font-size: 0.8rem;">
+                        {{ profile.specialization }}
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1 mb-2 fw-semibold" style="font-size: 0.8rem;">
+                        General Physician
+                    </span>
+                {% endif %}
+                
+                <div class="text-muted small mb-3">
+                    <span class="fw-bold text-dark">{{ profile.qualification|default:"MD / MBBS" }}</span>
+                    {% if profile.experience_years %}
+                        <span class="mx-2">•</span> <span>{{ profile.experience_years }} Years Exp.</span>
+                    {% endif %}
+                </div>
+
+                <div class="border-top pt-3 text-start">
+                    <div class="row g-2 small mb-2 text-secondary">
+                        <div class="col-6">
+                            <i class="bi bi-clock-fill text-primary me-1"></i> Hours: 
+                            <strong class="text-dark d-block mt-0.5">{{ profile.working_start_time|time:"h:i A" }} - {{ profile.working_end_time|time:"h:i A" }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <i class="bi bi-door-open-fill text-primary me-1"></i> Cabin:
+                            <strong class="text-dark d-block mt-0.5">{{ profile.cabin_number|default:"Room A-1" }}</strong>
+                        </div>
+                    </div>
+                    <div class="row g-2 small text-secondary">
+                        <div class="col-6">
+                            <i class="bi bi-hospital text-primary me-1"></i> Hospital:
+                            <strong class="text-dark d-block mt-0.5 text-truncate" title="{{ profile.hospital_name }}">{{ profile.hospital_name|default:"HealthAxis Center" }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <i class="bi bi-wallet2 text-primary me-1"></i> Consultation:
+                            <strong class="text-success d-block mt-0.5">₹{{ profile.consultation_fee|default:"0.00" }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                {% if profile.bio %}
+                    <div class="border-top mt-3 pt-3 text-start text-muted small lh-base">
+                        <i class="bi bi-quote text-primary opacity-50 me-1"></i> {{ profile.bio }}
+                    </div>
+                {% endif %}
+
+                <!-- Edit Profile CTA -->
+                <div class="mt-3 pt-3 border-top">
+                    <a href="{% url 'doctor_edit_profile' %}" class="btn btn-outline-primary w-100 rounded-pill btn-sm fw-semibold py-2">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Google Calendar Integration Card -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white p-4">
+                <div class="d-flex align-items-center justify-content-center mb-3 pb-2 border-bottom">
+                    <i class="bi bi-google text-danger me-2 fs-5"></i>
+                    <h6 class="fw-bold mb-0 text-dark">Google Calendar</h6>
+                </div>
+                
+                {% if has_calendar_token %}
+                    <div class="text-center">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
+                            <i class="bi bi-check-circle-fill me-1"></i> Connected Successfully
+                        </span>
+                        <p class="text-muted small mb-0 mt-2">Google account synced</p>
+                    </div>
+                {% else %}
+                    <div class="text-center">
+                        <p class="text-muted small fw-medium mb-3">Google Calendar not connected</p>
+                        <a href="{% url 'connect_google_calendar' %}" target="_blank" class="btn btn-outline-danger w-100 rounded-pill btn-sm fw-semibold py-2">
+                            Connect Google Calendar
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- Right Column: Create Slots, Table of Slots, Patient Bookings -->
+        <div class="col-lg-8">
+            
+            <!-- 1. Create Availability Slot -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+                <div class="card-header bg-white border-0 py-3 px-4 fw-bold text-dark d-flex align-items-center border-bottom">
+                    <i class="bi bi-calendar-plus-fill text-primary me-2 fs-5"></i> Create Availability Slot
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4 col-sm-12">
+                                <label for="{{ form.date.id_for_label }}" class="form-label small fw-bold text-secondary">Working Date</label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="text-danger small mt-1">{{ form.date.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 col-sm-12">
+                                <label for="{{ form.working_start_time.id_for_label }}" class="form-label small fw-bold text-secondary">Start Time</label>
+                                {{ form.working_start_time }}
+                                {% if form.working_start_time.errors %}
+                                    <div class="text-danger small mt-1">{{ form.working_start_time.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 col-sm-12">
+                                <label for="{{ form.working_end_time.id_for_label }}" class="form-label small fw-bold text-secondary">End Time</label>
+                                {{ form.working_end_time }}
+                                {% if form.working_end_time.errors %}
+                                    <div class="text-danger small mt-1">{{ form.working_end_time.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-2 col-sm-12">
+                                <button type="submit" name="create_slot" class="btn btn-primary rounded-pill w-100 py-2 fw-semibold">
+                                    Create <i class="bi bi-plus-lg ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-text text-muted small mt-2">
+                            The system will automatically divide your working hours into 30-minute appointment slots.
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. Upcoming Booked Appointments -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+                <div class="card-header bg-white border-0 py-3 px-4 fw-bold text-dark d-flex justify-content-between align-items-center border-bottom">
+                    <span class="d-flex align-items-center">
+                        <i class="bi bi-heart-pulse-fill text-danger me-2 fs-5 animate-pulse"></i> 
+                        Upcoming Appointments
+                    </span>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill fw-semibold">{{ upcoming_bookings.count }} Confirmed</span>
+                </div>
+                <div class="table-responsive">
+                    {% if upcoming_bookings %}
+                        <table class="table custom-table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Patient Details</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th class="text-center pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in upcoming_bookings %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-dark">{{ booking.patient.get_full_name|default:booking.patient.username }}</div>
+                                            <span class="text-muted small">{{ booking.patient.email }}</span>
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-calendar3 text-primary me-1"></i> {{ booking.slot.slot_start_time|timezone:"Asia/Kolkata"|date:"Y-m-d" }}
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-clock text-primary me-1"></i> {{ booking.slot.slot_start_time|timezone:"Asia/Kolkata"|date:"h:i A" }} - {{ booking.slot.slot_end_time|timezone:"Asia/Kolkata"|date:"h:i A" }}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill font-monospace small px-2">
+                                                <i class="bi bi-patch-check-fill me-1"></i>Confirmed
+                                            </span>
+                                        </td>
+                                        <td class="text-center pe-4">
+                                            <form action="{% url 'cancel_booking' booking.id %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this patient booking?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 transition">
+                                                    <i class="bi bi-x-circle me-1"></i> Cancel
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <div class="bg-light rounded-circle p-3 d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-calendar-x fs-3 text-muted"></i>
+                            </div>
+                            <p class="mb-0 small fw-medium">No patient bookings scheduled for upcoming slots yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 3. All Availability Slots -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+                <div class="card-header bg-white border-0 py-3 px-4 fw-bold text-dark d-flex align-items-center border-bottom">
+                    <i class="bi bi-list-task text-primary me-2 fs-5"></i> All Availability Slots
+                </div>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    {% if all_slots %}
+                        <table class="table custom-table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Slot Date</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Status</th>
+                                    <th class="text-center pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for slot in all_slots %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <i class="bi bi-calendar-event text-secondary me-1"></i> {{ slot.slot_start_time|timezone:"Asia/Kolkata"|date:"Y-m-d" }}
+                                        </td>
+                                        <td>{{ slot.slot_start_time|timezone:"Asia/Kolkata"|date:"h:i A" }}</td>
+                                        <td>{{ slot.slot_end_time|timezone:"Asia/Kolkata"|date:"h:i A" }}</td>
+                                        <td>
+                                            {% if slot.is_booked %}
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill font-monospace small px-2">
+                                                    <i class="bi bi-lock-fill me-1"></i>Booked
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill font-monospace small px-2">
+                                                    <i class="bi bi-unlock-fill me-1"></i>Open
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center pe-4">
+                                            {% if slot.is_booked %}
+                                                {% if slot.booking %}
+                                                    <form action="{% url 'cancel_booking' slot.booking.id %}" method="post" class="d-inline" onsubmit="return confirm('Cancel this slot booking and reopen the slot?');">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2" style="font-size: 0.75rem;">
+                                                            Cancel Booking
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="text-muted small">Locked</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <a href="{% url 'delete_slot' slot.id %}" class="btn btn-outline-danger btn-sm rounded-circle p-1 d-inline-flex align-items-center justify-content-center" onclick="return confirm('Delete this open availability slot?');" title="Delete Slot" style="width: 28px; height: 28px;">
+                                                    <i class="bi bi-trash fs-6"></i>
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <div class="bg-light rounded-circle p-3 d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="bi bi-calendar3 fs-3 text-muted"></i>
+                            </div>
+                            <p class="mb-0 small fw-medium">You have not registered any availability slots yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Dashboard Styles & Animations */
+.animate-fade-in {
+    animation: fadeIn 0.45s ease-out both;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.75; transform: scale(1.05); }
+}
+
+.custom-table {
+    border-collapse: separate;
+}
+
+.custom-table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.custom-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Inter', sans-serif;
+}
+</style>
+{% endblock %}

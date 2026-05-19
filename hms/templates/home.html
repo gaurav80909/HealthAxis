@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}HealthAxis - Clinical Appointment Management Platform{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Hero Section -->
+    <div class="hero-section shadow-sm mb-5">
+        <div class="row align-items-center hero-content">
+            <div class="col-lg-7 mb-4 mb-lg-0">
+                <span class="badge bg-primary-subtle text-primary border px-3 py-2 mb-3 fw-semibold rounded-pill">
+                    <i class="bi bi-shield-check me-1"></i> Hospital Operations Optimized
+                </span>
+                <h1 class="display-4 fw-bold mb-3 tracking-tight">Advanced Scheduling, <span class="text-primary">Simplified.</span></h1>
+                <p class="lead text-secondary mb-4">
+                    HealthAxis is a next-generation hospital management interface connecting doctors and patients in real-time. Schedule appointments seamlessly, protect records from overlapping, and stay in sync with Google Calendar.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'patient_signup' %}" class="btn btn-primary btn-lg rounded-pill px-4">
+                        Patient Signup <i class="bi bi-person-fill ms-1"></i>
+                    </a>
+                    <a href="{% url 'doctor_signup' %}" class="btn btn-outline-danger btn-lg rounded-pill px-4">
+                        Doctor Signup <i class="bi bi-heart-pulse-fill ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <i class="bi bi-heart-pulse-fill text-primary" style="font-size: 15rem; opacity: 0.15; filter: drop-shadow(0px 10px 20px rgba(11,94,215,0.2));"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Sign In Portals ── -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Choose Your Portal</h2>
+        <p class="text-muted">Select your role to sign in and access your personalised dashboard.</p>
+    </div>
+
+    <div class="row g-4 mb-5" id="portals">
+
+        <!-- Doctor Portal -->
+        <div class="col-md-4">
+            <div class="custom-card p-4 h-100 d-flex flex-column" style="border-top: 4px solid #0b5ed7;">
+                <div class="metric-icon blue mb-3">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Doctor Portal</h4>
+                <p class="text-muted small flex-grow-1">
+                    Create availability slots, manage your clinical schedule, track upcoming bookings, and update your professional profile.
+                </p>
+                <div class="mt-auto pt-3 d-grid gap-2">
+                    <a href="{% url 'login' %}?next=/doctor/dashboard/" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Doctor Sign In
+                    </a>
+                    <a href="{% url 'doctor_signup' %}" class="btn btn-outline-primary w-100 rounded-pill btn-sm fw-medium">
+                        <i class="bi bi-person-plus me-1"></i> Register as Doctor
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Portal -->
+        <div class="col-md-4">
+            <div class="custom-card p-4 h-100 d-flex flex-column" style="border-top: 4px solid #0dcaf0;">
+                <div class="metric-icon teal mb-3">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Patient Portal</h4>
+                <p class="text-muted small flex-grow-1">
+                    Browse specialist doctors, view available appointment slots, book verified consultations, and track your appointment history.
+                </p>
+                <div class="mt-auto pt-3 d-grid gap-2">
+                    <a href="{% url 'login' %}?next=/patient/dashboard/" class="btn btn-info w-100 rounded-pill fw-semibold text-white">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Patient Sign In
+                    </a>
+                    <a href="{% url 'patient_signup' %}" class="btn btn-outline-info w-100 rounded-pill btn-sm fw-medium">
+                        <i class="bi bi-person-plus me-1"></i> Register as Patient
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Portal -->
+        <div class="col-md-4">
+            <div class="custom-card p-4 h-100 d-flex flex-column" style="border-top: 4px solid #6f42c1;">
+                <div class="metric-icon mb-3" style="background: rgba(111,66,193,0.12); color: #6f42c1; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Admin Portal</h4>
+                <p class="text-muted small flex-grow-1">
+                    Access the administration panel to manage users, monitor platform activity, review registrations, and oversee system-wide configurations.
+                </p>
+                <div class="mt-auto pt-3 d-grid">
+                    <a href="/admin/" class="btn w-100 rounded-pill fw-semibold text-white" style="background: #6f42c1;">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Admin Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Platform Features Section -->
+    <div class="py-4 border-top" id="features">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose HealthAxis?</h2>
+            <p class="text-muted col-lg-6 mx-auto">Explore the state-of-the-art technological integrations that run behind our medical management suite.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center p-3">
+                    <i class="bi bi-lightning-charge-fill text-warning fs-1 mb-3"></i>
+                    <h5 class="fw-bold">Race-Condition Defeated</h5>
+                    <p class="text-muted small">Pessimistic row-locking through PostgreSQL <code>select_for_update</code> guarantees absolute safety. No two users can double-book any slot.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3">
+                    <i class="bi bi-google text-danger fs-1 mb-3"></i>
+                    <h5 class="fw-bold">Google Calendar Sync</h5>
+                    <p class="text-muted small">Automated event generation invites both patient and doctor directly, keeping primary personal diaries synchronized globally.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3">
+                    <i class="bi bi-envelope-check-fill text-success fs-1 mb-3"></i>
+                    <h5 class="fw-bold">Serverless Notifications</h5>
+                    <p class="text-muted small">Fires asynchronous webhook welcome notes and booking confirmations through a separate event-driven SMTP service.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

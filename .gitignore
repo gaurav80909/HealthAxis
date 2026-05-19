@@ -1,0 +1,72 @@
+# ==============================================================================
+# HealthAxis HMS .gitignore
+# ==============================================================================
+
+# 1. Python & Django
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+# Django stuff:
+*.log
+local_settings.py
+
+# 2. Virtual Environments
+# ==============================================================================
+venv/
+env/
+.venv/
+.env_venv/
+ENV/
+
+# 3. Environment Variables
+# ==============================================================================
+.env
+.env.*
+!.env.example
+!.env.template
+
+# 4. Node.js & Serverless (email-service)
+# ==============================================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.serverless/
+coverage/
+
+# 5. Databases
+# ==============================================================================
+*.sqlite3
+db.sqlite3
+
+# 6. Google OAuth Secrets
+# ==============================================================================
+credentials.json
+token.json
+client_secret.json
+client_secret_*.json
+
+# 7. IDE Settings (VS Code, etc.)
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 8. OS-Generated Files
+# ==============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini

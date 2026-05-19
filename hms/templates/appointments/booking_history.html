@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load tz %}
+
+
+{% block title %}HealthAxis - My Appointment History{% endblock %}
+
+{% block content %}
+<div class="container py-2">
+    <!-- Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h1 class="fw-bold tracking-tight mb-1">My Appointments</h1>
+            <p class="text-muted">Review your upcoming consultations and check your historical schedules</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'patient_dashboard' %}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                Book New Appointment <i class="bi bi-calendar-plus ms-1"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Booking History Card -->
+    <div class="row">
+        <div class="col-12">
+            <div class="custom-card border shadow-sm">
+                <div class="card-header-styled d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-calendar2-heart text-primary me-2"></i> Schedule Bookings History</span>
+                    <span class="badge bg-secondary-subtle text-dark border">{{ bookings.count }} Total Bookings</span>
+                </div>
+                <div class="table-responsive">
+                    {% if bookings %}
+                        <table class="table custom-table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Doctor Name</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Booked On</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in bookings %}
+                                    <tr>
+                                        <td class="font-monospace fw-bold text-secondary">
+                                            #{{ booking.id }}
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold">Dr. {{ booking.doctor.get_full_name|default:booking.doctor.username }}</div>
+                                            <span class="text-muted small" style="font-size: 0.75rem;">{{ booking.doctor.email }}</span>
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-calendar-check text-primary me-1"></i> {{ booking.slot.slot_start_time|timezone:"Asia/Kolkata"|date:"Y-m-d" }}
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-clock text-primary me-1"></i> {{ booking.slot.slot_start_time|timezone:"Asia/Kolkata"|date:"h:i A" }}
+                                        </td>
+                                        <td class="text-muted small">
+                                            {{ booking.created_at|timezone:"Asia/Kolkata"|date:"Y-m-d H:i" }}
+                                        </td>
+                                        <td>
+                                            {% if booking.booking_status == 'CONFIRMED' %}
+                                                <span class="badge-confirmed"><i class="bi bi-check-circle-fill me-1"></i> Confirmed</span>
+                                            {% else %}
+                                                <span class="badge-cancelled"><i class="bi bi-x-circle-fill me-1"></i> Cancelled</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if booking.booking_status == 'CONFIRMED' %}
+                                                <form action="{% url 'cancel_booking' booking.id %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                        <i class="bi bi-x-circle me-1"></i> Cancel Appointment
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <span class="text-muted small">—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-5 text-center text-muted">
+                            <i class="bi bi-journal-x fs-1 opacity-50 mb-3 text-secondary"></i>
+                            <h5 class="fw-bold">No Bookings Found</h5>
+                            <p class="mb-0 small text-secondary">You haven't scheduled any medical consultations yet.</p>
+                            <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-primary rounded-pill btn-sm mt-3 px-4">
+                                Browse Available Specialists
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
